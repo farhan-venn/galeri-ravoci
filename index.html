@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Memories</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;500&display=swap" rel="stylesheet">
+<style>
+    body {
+        margin: 0;
+        font-family: 'Poppins', sans-serif;
+        background: #fff5f7;
+        color: #444;
+        overflow-x: hidden;
+    }
+    header {
+        text-align: center;
+        padding: 2rem;
+        background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+        color: white;
+        animation: fadeInDown 1.5s ease-in-out;
+    }
+    header h1 {
+        font-family: 'Pacifico', cursive;
+        font-size: 2.5rem;
+        margin: 0;
+    }
+    header p {
+        font-size: 1rem;
+        margin-top: .5rem;
+        opacity: 0.9;
+    }
+    .gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 15px;
+        padding: 20px;
+        animation: fadeInUp 1.5s ease-in-out;
+    }
+    .gallery img {
+        width: 100%;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .gallery img:hover {
+        transform: scale(1.05);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+    .lightbox {
+        display: none;
+        position: fixed;
+        z-index: 999;
+        padding: 50px;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.8);
+        justify-content: center;
+        align-items: center;
+    }
+    .lightbox img {
+        max-width: 90%;
+        max-height: 80%;
+        border-radius: 10px;
+        animation: zoomIn 0.5s ease;
+    }
+    .lightbox:target {
+        display: flex;
+    }
+    .close {
+        position: absolute;
+        top: 20px;
+        right: 40px;
+        font-size: 2rem;
+        color: white;
+        text-decoration: none;
+    }
+    @keyframes fadeInDown {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes zoomIn {
+        from { transform: scale(0.7); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+</style>
+</head>
+<body>
+
+<!-- Musik -->
+<audio autoplay loop>
+    <source src="https://www.bensound.com/bensound-music/bensound-romantic.mp3" type="audio/mpeg">
+</audio>
+
+<header>
+    <h1>Farhan ❤️ Ravoci</h1>
+    <p>Our beautiful moments together</p>
+</header>
+
+<section id="gallery" class="gallery"></section>
+
+<script>
+const username = "farhan-venn";
+const repo = "galeri-ravoci";
+const folderPath = "images";
+
+async function loadGallery() {
+    const url = `https://api.github.com/repos/${username}/${repo}/contents/${folderPath}`;
+    const response = await fetch(url);
+    const files = await response.json();
+
+    const gallery = document.getElementById("gallery");
+
+    files.forEach((file, index) => {
+        if (file.type === "file" && /\.(jpg|jpeg|png|gif)$/i.test(file.name)) {
+            const thumb = document.createElement("a");
+            thumb.href = `#img${index}`;
+            thumb.innerHTML = `<img src="${file.download_url}" alt="${file.name}">`;
+            gallery.appendChild(thumb);
+
+            // Lightbox element
+            const lightbox = document.createElement("div");
+            lightbox.id = `img${index}`;
+            lightbox.className = "lightbox";
+            lightbox.innerHTML = `
+                <a href="#" class="close">&times;</a>
+                <img src="${file.download_url}" alt="${file.name}">
+            `;
+            document.body.appendChild(lightbox);
+        }
+    });
+}
+
+loadGallery();
+</script>
+
+</body>
+</html>
